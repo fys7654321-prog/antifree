@@ -1,0 +1,402 @@
+﻿// NBTI 娴嬭瘯涓婚€昏緫
+
+let currentQuestion = 0;
+let answers = [];
+
+// DOM 鍏冪礌
+const welcomePage = document.getElementById('welcome-page');
+const quizPage = document.getElementById('quiz-page');
+const resultPage = document.getElementById('result-page');
+const startBtn = document.getElementById('start-btn');
+const restartBtn = document.getElementById('restart-btn');
+const shareBtn = document.getElementById('share-btn');
+const posterBtn = document.getElementById('poster-btn');
+const downloadBtn = document.getElementById('download-btn');
+const posterCard = document.getElementById('poster-card');
+const posterCanvas = document.getElementById('poster-canvas');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const currentNum = document.getElementById('current-num');
+const totalNum = document.getElementById('total-num');
+const progressFill = document.getElementById('progress-fill');
+
+// 鍒濆鍖?function init() {
+  totalNum.textContent = questions.length;
+  
+  startBtn.addEventListener('click', startQuiz);
+  restartBtn.addEventListener('click', restartQuiz);
+  
+  // 鍙湪鍏冪礌瀛樺湪鏃剁粦瀹氫簨浠讹紙缁撴灉椤靛厓绱犲彲鑳借繕娌″姞杞斤級
+  if (shareBtn) shareBtn.addEventListener('click', shareResult);
+  if (posterBtn) posterBtn.addEventListener('click', generatePoster);
+  if (downloadBtn) downloadBtn.addEventListener('click', downloadPoster);
+}
+
+// 寮€濮嬫祴璇?function startQuiz() {
+  welcomePage.classList.remove('active');
+  quizPage.classList.add('active');
+  currentQuestion = 0;
+  answers = [];
+  showQuestion();
+}
+
+// 鏄剧ず棰樼洰
+function showQuestion() {
+  const question = questions[currentQuestion];
+  questionText.textContent = question.text;
+  currentNum.textContent = currentQuestion + 1;
+  
+  // 鏇存柊杩涘害鏉?  const progress = ((currentQuestion) / questions.length) * 100;
+  progressFill.style.width = `${progress}%`;
+  
+  // 娓呯┖閫夐」
+  optionsContainer.innerHTML = '';
+  
+  // 鎵撲贡閫夐」椤哄簭
+  const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+  
+  shuffledOptions.forEach(option => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = option.text;
+    btn.addEventListener('click', () => selectOption(option.text));
+    optionsContainer.appendChild(btn);
+  });
+}
+
+// 閫夋嫨閫夐」
+function selectOption(selectedText) {
+  const question = questions[currentQuestion];
+  
+  // 楂樹寒閫変腑锟?  const buttons = optionsContainer.querySelectorAll('.option-btn');
+  buttons.forEach(btn => {
+    if (btn.textContent === selectedText) {
+      btn.classList.add('selected');
+    } else {
+      btn.classList.remove('selected');
+    }
+  });
+  
+  // 璁板綍绛旀
+  answers.push({
+    questionId: question.id,
+    selected: selectedText
+  });
+  
+  // 寤惰繜鍚庤繘鍏ヤ笅涓€锟?  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+// 鏄剧ず缁撴灉
+function showResult() {
+  quizPage.classList.remove('active');
+  resultPage.classList.add('active');
+  
+  const result = window.currentResult || calculateType(answers);
+  
+  // 淇绫诲瀷鏄剧ず闂
+  const resultTypeEl = document.getElementById('result-type');
+  const resultCodeEl = document.getElementById('result-code');
+  const matchPercentEl = document.getElementById('match-percent');
+  const resultDescEl = document.getElementById('result-desc');
+  const traitsListEl = document.getElementById('traits-list');
+  const dimensionScoresEl = document.getElementById('dimension-scores');
+  
+  // 鏄剧ず鍩烘湰淇℃伅
+  resultTypeEl.textContent = result.name;
+  resultCodeEl.textContent = result.typeCode;
+  matchPercentEl.textContent = `${result.matchPercent}%`;
+  resultDescEl.textContent = result.desc;
+  
+  // 鏄剧ず鐗硅川
+  traitsListEl.innerHTML = `
+    <div class="trait-item">
+      <span class="trait-icon">馃幆</span>
+      <span class="trait-label">鎴樻湳椋庢牸锟?{result.scores.tactical} ${result.scores.tacticalScore}%</span>
+    </div>
+    <div class="trait-item">
+      <span class="trait-icon">馃帓</span>
+      <span class="trait-label">璧勬簮鏀堕泦锟?{result.scores.resource} ${result.scores.resourceScore}%</span>
+    </div>
+    <div class="trait-item">
+      <span class="trait-icon">馃懃</span>
+      <span class="trait-label">鍥㈤槦鍗忎綔锟?{result.scores.social} ${result.scores.socialScore}%</span>
+    </div>
+    <div class="trait-item">
+      <span class="trait-icon">锟?/span>
+      <span class="trait-label">椋庨櫓鍋忓ソ锟?{result.scores.risk} ${result.scores.riskScore}%</span>
+    </div>
+  `;
+  
+  // 鏄剧ず缁村害璇勫垎
+  dimensionScoresEl.innerHTML = `
+    <div class="score-bar">
+      <div class="score-label">鎴樻湳椋庢牸</div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="width: ${result.scores.tacticalScore}%"></div>
+      </div>
+      <div class="score-value">${result.scores.tacticalScore}%</div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label">璧勬簮鏀堕泦</div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="width: ${result.scores.resourceScore}%"></div>
+      </div>
+      <div class="score-value">${result.scores.resourceScore}%</div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label">鍥㈤槦鍗忎綔</div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="width: ${result.scores.socialScore}%"></div>
+      </div>
+      <div class="score-value">${result.scores.socialScore}%</div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label">椋庨櫓鍋忓ソ</div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="width: ${result.scores.riskScore}%"></div>
+      </div>
+      <div class="score-value">${result.scores.riskScore}%</div>
+    </div>
+  `;
+  
+  // 淇濆瓨缁撴灉鐢ㄤ簬娴锋姤鐢熸垚
+  window.currentResult = result;
+}
+
+// 閲嶆柊寮€锟?function restartQuiz() {
+  resultPage.classList.remove('active');
+  welcomePage.classList.add('active');
+}
+
+// 鍒嗕韩缁撴灉
+function shareResult() {
+  const result = window.currentResult || calculateType(answers);
+  const shareText = `鎴戠殑钀ょ伀绐佸嚮NBTI浜烘牸鏄拷?{result.name}锟?${result.typeCode})锛佸尮閰嶅害${result.matchPercent}%锛乗n\n${result.desc}\n\n蹇潵娴嬫祴浣犳槸鑰佸叚杩樻槸鍒氭灙鐜嬶紒`;
+  
+  if (navigator.share) {
+    navigator.share({
+      title: '钀ょ伀绐佸嚮NBTI鎴樻湳浜烘牸娴嬭瘯',
+      text: shareText,
+      url: window.location.href
+    }).catch(err => {
+      copyToClipboard(shareText);
+    });
+  } else {
+    copyToClipboard(shareText);
+  }
+}
+
+// 澶嶅埗鍒板壀璐存澘
+function copyToClipboard(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand('copy');
+  document.body.removeChild(textarea);
+  
+  // 鏄剧ず鎻愮ず
+  const originalText = shareBtn.textContent;
+  shareBtn.textContent = '锟?宸插鍒跺埌鍓创鏉匡紒';
+  setTimeout(() => {
+    shareBtn.textContent = originalText;
+  }, 2000);
+}
+
+// 鐢熸垚娴锋姤
+function generatePoster() {
+  const result = window.currentResult || calculateType(answers);
+  const canvas = posterCanvas;
+  const ctx = canvas.getContext('2d');
+  
+  // 璁剧疆鐢诲竷澶у皬锛堥€傞厤鏂扮殑璁捐锟?  canvas.width = 700;
+  canvas.height = 900;
+  
+  // 鑳屾櫙娓愬彉锛堝弬鑰冩父鎴忛鏍硷級
+  const gradient = ctx.createLinearGradient(0, 0, 0, 900);
+  gradient.addColorStop(0, '#060a0e');
+  gradient.addColorStop(0.5, '#0c1117');
+  gradient.addColorStop(1, '#0a0f14');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 700, 900);
+  
+  // 椤堕儴鍙戝厜瑁呴グ
+  const topGlow = ctx.createRadialGradient(350, 100, 0, 350, 100, 200);
+  topGlow.addColorStop(0, 'rgba(0, 255, 136, 0.3)');
+  topGlow.addColorStop(1, 'rgba(0, 255, 136, 0)');
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, 700, 200);
+  
+  // 宸︿晶鍙戝厜
+  const leftGlow = ctx.createRadialGradient(100, 450, 0, 100, 450, 300);
+  leftGlow.addColorStop(0, 'rgba(255, 107, 53, 0.2)');
+  leftGlow.addColorStop(1, 'rgba(255, 107, 53, 0)');
+  ctx.fillStyle = leftGlow;
+  ctx.fillRect(0, 0, 400, 900);
+  
+  // 鍙充晶鍙戝厜
+  const rightGlow = ctx.createRadialGradient(600, 450, 0, 600, 450, 300);
+  rightGlow.addColorStop(0, 'rgba(0, 255, 136, 0.2)');
+  rightGlow.addColorStop(1, 'rgba(0, 255, 136, 0)');
+  ctx.fillStyle = rightGlow;
+  ctx.fillRect(300, 0, 700, 900);
+  
+  // 椤堕儴杈规瑁呴グ
+  ctx.fillStyle = '#00ff88';
+  ctx.fillRect(0, 0, 700, 6);
+  
+  // 鍔犺浇缁胯壊涓夎鍥炬爣
+  const img = new Image();
+  img.onload = function() {
+    ctx.drawImage(img, 300, 80, 100, 100);
+    
+    // 鏍囬
+    ctx.fillStyle = '#00ff88';
+    ctx.font = 'bold 56px PingFang SC, Microsoft YaHei';
+    ctx.textAlign = 'center';
+    ctx.fillText('NBTI', 350, 200);
+    
+    ctx.fillStyle = '#8b9bb4';
+    ctx.font = '24px PingFang SC, Microsoft YaHei';
+    ctx.fillText('Natural Battle Type Indicator', 350, 235);
+    
+    // 浜烘牸鍚嶇О
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px PingFang SC, Microsoft YaHei';
+    ctx.fillText(result.name, 350, 320);
+    
+    // 绫诲瀷浠ｇ爜鍜岄€傞厤锟?    ctx.fillStyle = '#ff6b35';
+    ctx.font = 'bold 28px PingFang SC, Microsoft YaHei';
+    ctx.fillText(`${result.typeCode} 路 鎴樺満閫傞厤锟?${result.matchPercent}%`, 350, 370);
+    
+    // 鍒嗗壊锟?    ctx.strokeStyle = '#2a3540';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(80, 400);
+    ctx.lineTo(620, 400);
+    ctx.stroke();
+    
+    // 浜烘牸鎻忚堪
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '22px PingFang SC, Microsoft YaHei';
+    const descLines = wrapText(ctx, result.desc, 520);
+    descLines.forEach((line, i) => {
+      ctx.fillText(line, 350, 440 + i * 35);
+    });
+    
+    // 缁村害鍒嗘瀽鏍囬
+    const scoreStartY = 440 + descLines.length * 35 + 60;
+    ctx.fillStyle = '#00ff88';
+    ctx.font = 'bold 32px PingFang SC, Microsoft YaHei';
+    ctx.fillText('缁村害鍒嗘瀽', 350, scoreStartY);
+    
+    // 缁村害璇勫垎
+    const scores = [
+      { label: '鎴樻湳椋庢牸', score: result.scores.tacticalScore, color: '#00ff88' },
+      { label: '璧勬簮鏀堕泦', score: result.scores.resourceScore, color: '#00ff88' },
+      { label: '鍥㈤槦鍗忎綔', score: result.scores.socialScore, color: '#00ff88' },
+      { label: '椋庨櫓鍋忓ソ', score: result.scores.riskScore, color: '#ff6b35' }
+    ];
+    
+    scores.forEach((item, i) => {
+      const y = scoreStartY + 50 + i * 60;
+      
+      // 鏍囩
+      ctx.fillStyle = '#8b9bb4';
+      ctx.font = '20px PingFang SC, Microsoft YaHei';
+      ctx.textAlign = 'left';
+      ctx.fillText(item.label, 100, y);
+      
+      // 杩涘害鏉¤儗锟?      ctx.fillStyle = '#1a2530';
+      ctx.fillRect(220, y - 12, 300, 24);
+      
+      // 杩涘害鏉℃笎锟?      const grad = ctx.createLinearGradient(220, 0, 520, 0);
+      grad.addColorStop(0, item.color);
+      grad.addColorStop(1, item.color === '#00ff88' ? '#00ddaa' : '#ff8a35');
+      ctx.fillStyle = grad;
+      ctx.fillRect(220, y - 12, (item.score / 100) * 300, 24);
+      
+      // 杩涘害鏉¤竟锟?      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(220, y - 12, 300, 24);
+      
+      // 鏁帮拷?      ctx.fillStyle = item.color;
+      ctx.font = 'bold 18px PingFang SC, Microsoft YaHei';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${item.score}%`, 540, y);
+    });
+    
+    // 搴曢儴鐗堟潈
+    ctx.fillStyle = '#8b9bb4';
+    ctx.font = '18px PingFang SC, Microsoft YaHei';
+    ctx.textAlign = 'center';
+    ctx.fillText('钀ょ伀绐佸嚮 NBTI 鎴樻湳浜烘牸娴嬭瘯', 350, 820);
+    ctx.fillText('鏉ヨ嚜鎴樺満鐨勭湡瀹炶瘎锟?路 浠呬緵濞变箰', 350, 855);
+    
+    // 搴曢儴杈规
+    ctx.fillStyle = '#00ff88';
+    ctx.fillRect(0, 880, 700, 6);
+    
+    // 鏄剧ず娴锋姤鍗＄墖
+    posterCard.style.display = 'block';
+    posterCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  img.src = 'green-triangle.png';
+}
+
+// 鏂囨湰鎹㈣
+function wrapText(ctx, text, maxWidth) {
+  const words = text.split('');
+  const lines = [];
+  let currentLine = '';
+  
+  words.forEach(char => {
+    const testLine = currentLine + char;
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && currentLine !== '') {
+      lines.push(currentLine);
+      currentLine = char;
+    } else {
+      currentLine = testLine;
+    }
+  });
+  
+  if (currentLine !== '') {
+    lines.push(currentLine);
+  }
+  
+  return lines;
+}
+
+// 涓嬭浇娴锋姤
+function downloadPoster() {
+  const canvas = posterCanvas;
+  const link = document.createElement('a');
+  link.download = '钀ょ伀绐佸嚮-NBTI-浜烘牸娴嬭瘯.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  
+  // 鏄剧ず鎻愮ず
+  const originalText = downloadBtn.textContent;
+  downloadBtn.textContent = '锟?娴锋姤宸蹭笅杞斤紒';
+  setTimeout(() => {
+    downloadBtn.textContent = originalText;
+  }, 2000);
+}
+
+// 椤甸潰鍔犺浇瀹屾垚鍚庡垵濮嬪寲
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  // DOM 宸茬粡鍔犺浇瀹屾垚锛岀洿鎺ュ垵濮嬪寲
+  init();
+}
+
+

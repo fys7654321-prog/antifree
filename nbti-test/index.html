@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBTI 人格测试 - 萤火突击</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 欢迎页 -->
+    <div id="welcome-page" class="page active">
+      <!-- 背景装饰 -->
+      <div class="bg-decoration">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow--1"></div>
+        <div class="bg-glow bg-glow--2"></div>
+        <div class="floating-particles">
+          <span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span>
+        </div>
+      </div>
+
+      <!-- 英雄区 -->
+      <div class="hero-section">
+
+
+        <div class="logo">
+          <div class="firefly-icon-wrapper">
+            <div class="firefly-icon">
+              <img src="green-triangle.png" alt="萤火突击" width="80" height="80" />
+            </div>
+            <div class="icon-ring icon-ring--outer"></div>
+            <div class="icon-ring icon-ring--inner"></div>
+          </div>
+          <h1 class="hero-title"><span>N</span><span>B</span><span>T</span><span>I</span></h1>
+          <p class="subtitle">Natural Battle Type Indicator</p>
+        </div>
+
+        <p class="tagline">
+          <span class="tagline-highlight">测测你的搜打撤战术人格</span>
+        </p>
+      </div>
+
+      <!-- 特性徽章组 -->
+      <div class="feature-badges">
+        <div class="feature-badge">
+          <span class="badge-icon">📋</span>
+          <span class="badge-num">20</span>
+          <span class="badge-label">实战题目</span>
+        </div>
+        <div class="badge-divider"></div>
+        <div class="feature-badge">
+          <span class="badge-icon">🧬</span>
+          <span class="badge-num">16</span>
+          <span class="badge-label">专属人格</span>
+        </div>
+        <div class="badge-divider"></div>
+        <div class="feature-badge">
+          <span class="badge-icon">⚡</span>
+          <span class="badge-num">4</span>
+          <span class="badge-label">核心维度</span>
+        </div>
+      </div>
+
+      <!-- CTA按钮 -->
+      <button id="start-btn" class="primary-btn">
+        <span class="btn-icon">🚀</span>
+        <span>开始测试</span>
+        <span class="btn-shine"></span>
+      </button>
+
+      <p class="disclaimer">本测试仅供娱乐，请勿作为真实作战决策依据</p>
+    </div>
+
+    <!-- 测试页 -->
+    <div id="quiz-page" class="page">
+      <div class="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+      <div class="question-counter">
+        <span id="current-num">1</span> / <span id="total-num">31</span>
+      </div>
+      <div class="question-card">
+        <h2 id="question-text"></h2>
+        <div id="options-container" class="options"></div>
+      </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="result-page" class="page">
+      <!-- 背景装饰 -->
+      <div class="bg-decoration">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow--result"></div>
+        <div class="floating-particles">
+          <span class="particle"></span><span class="particle"></span><span class="particle"></span>
+        </div>
+      </div>
+
+      <div class="result-container">
+        <!-- 结果头部 -->
+        <div class="result-header">
+          <div class="result-badge">
+            <span class="badge-icon">🏆</span>
+            <span>战术人格鉴定完成</span>
+          </div>
+          <h1 id="result-type" class="result-title"></h1>
+          <!-- 人格头像 -->
+          <img id="result-avatar" class="result-avatar-inline" src="" alt="人格头像" />
+          <div class="result-subtitle">
+            <span id="match-percent"></span> · 战场适配度
+          </div>
+          <div class="type-code-badge">
+            <span id="result-code"></span>
+          </div>
+        </div>
+
+        <!-- 人格卡片 -->
+        <div class="result-card main-card">
+          <div class="card-header">
+            <span class="card-icon">📝</span>
+            <h3>人格解读</h3>
+          </div>
+          <div class="card-content">
+            <p id="result-desc" class="result-desc"></p>
+          </div>
+        </div>
+
+        <!-- 维度分析 -->
+        <div class="result-card">
+          <div class="card-header">
+            <span class="card-icon">📊</span>
+            <h3>维度评分</h3>
+          </div>
+          <div class="card-content">
+            <div id="dimension-scores" class="dimension-scores"></div>
+          </div>
+        </div>
+
+        <!-- 性格特质 -->
+        <div class="result-card">
+          <div class="card-header">
+            <span class="card-icon">✨</span>
+            <h3>专属特质</h3>
+          </div>
+          <div class="card-content">
+            <div id="traits-list" class="traits-list"></div>
+          </div>
+        </div>
+
+        <!-- 分享海报 -->
+        <div class="result-card" id="poster-card" style="display:none;">
+          <div class="card-header">
+            <span class="card-icon">🖼️</span>
+            <h3>分享海报</h3>
+          </div>
+          <div class="card-content">
+            <canvas id="poster-canvas"></canvas>
+            <button id="download-btn" class="primary-btn" style="margin-top:20px;">下载海报</button>
+          </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="result-actions">
+          <button id="poster-btn" class="secondary-btn">
+            <span class="btn-icon">🖼️</span>
+            <span>生成海报</span>
+          </button>
+          <button id="restart-btn" class="primary-btn">
+            <span class="btn-icon">🔄</span>
+            <span>再测一次</span>
+          </button>
+        </div>
+
+        <p class="disclaimer">本测试仅供娱乐，请勿作为真实作战决策依据</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="results.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
